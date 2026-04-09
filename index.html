@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gili — Provisionkosten berechnen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --bg-card: #FFFFFF;
+    --text: #1A1A18;
+    --text-muted: #6B6B65;
+    --text-light: #9B9B94;
+    --accent: #1A6B4A;
+    --accent-light: #E8F5EE;
+    --accent-mid: #2E9B6E;
+    --danger: #8B2020;
+    --danger-light: #FDF0F0;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --radius: 16px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 28px 24px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span {
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    display: block;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 20px;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-light);
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.12;
+    letter-spacing: -1px;
+    color: var(--text);
+    margin-bottom: 18px;
+    max-width: 680px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--text-muted);
+    font-weight: 300;
+    max-width: 520px;
+    line-height: 1.65;
+    margin-bottom: 40px;
+  }
+
+  /* ── LAYOUT ── */
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 720px) {
+    .main { grid-template-columns: 1fr; }
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+
+  .card-full {
+    grid-column: 1 / -1;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 20px;
+  }
+
+  /* ── SLIDERS ── */
+  .slider-group { margin-bottom: 20px; }
+  .slider-group:last-child { margin-bottom: 0; }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .slider-label {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .slider-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--border-strong);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 3px solid white;
+    box-shadow: 0 0 0 1px var(--accent), 0 2px 6px rgba(0,0,0,0.15);
+    transition: transform 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 3px solid white;
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  /* ── RESULTS ── */
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .result-item {
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  .result-item.danger { background: var(--danger-light); border-color: rgba(139,32,32,0.12); }
+  .result-item.success { background: var(--accent-light); border-color: rgba(26,107,74,0.15); }
+  .result-item.neutral { background: var(--bg); }
+
+  .result-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .result-item.danger .result-label { color: var(--danger); }
+  .result-item.success .result-label { color: var(--accent); }
+  .result-item.neutral .result-label { color: var(--text-light); }
+
+  .result-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+
+  .result-item.danger .result-number { color: var(--danger); }
+  .result-item.success .result-number { color: var(--accent); }
+  .result-item.neutral .result-number { color: var(--text); }
+
+  .result-sub {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  /* ── BREAKDOWN ── */
+  .breakdown {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .breakdown-row:last-child { border-bottom: none; }
+
+  .breakdown-row .bl { color: var(--text-muted); }
+  .breakdown-row .bv { font-weight: 500; }
+  .breakdown-row .bv.red { color: var(--danger); }
+  .breakdown-row .bv.green { color: var(--accent); }
+  .breakdown-row.total .bl { font-weight: 500; color: var(--text); }
+  .breakdown-row.total .bv { font-size: 15px; }
+
+  /* ── CHART ── */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    margin-top: 8px;
+  }
+
+  .chart-legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ── CALLOUT ── */
+  .callout {
+    background: var(--accent);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    color: white;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .callout-text {
+    font-size: 15px;
+    font-weight: 300;
+    opacity: 0.9;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  .callout-text strong {
+    font-weight: 500;
+    opacity: 1;
+    display: block;
+    font-size: 17px;
+    margin-bottom: 4px;
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    letter-spacing: -0.3px;
+  }
+
+  /* ── CTA ── */
+  .cta-section {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 12px 0 8px;
+  }
+
+  .cta-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .cta-sub {
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 300;
+    margin-bottom: 28px;
+  }
+
+  /* ── FORM ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  .form-group label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-light);
+  }
+
+  .form-group input,
+  .form-group textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+    resize: vertical;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(26,107,74,0.1);
+    background: white;
+  }
+
+  .form-group textarea { min-height: 100px; }
+
+  .submit-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .submit-btn:hover { background: #155C3E; }
+  .submit-btn:active { transform: scale(0.99); }
+
+  .form-note {
+    font-size: 12px;
+    color: var(--text-light);
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  /* ── SUCCESS ── */
+  .success-msg {
+    display: none;
+    text-align: center;
+    padding: 28px;
+    background: var(--accent-light);
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(26,107,74,0.2);
+  }
+
+  .success-msg.show { display: block; }
+
+  .success-msg p {
+    font-size: 15px;
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  .success-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+  }
+
+  .success-icon svg { stroke: white; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--text-light);
+    border-top: 1px solid var(--border);
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero { animation: fadeUp 0.5s ease both; }
+  .card { animation: fadeUp 0.5s ease both; }
+  .card:nth-child(2) { animation-delay: 0.05s; }
+  .card:nth-child(3) { animation-delay: 0.1s; }
+  .card:nth-child(4) { animation-delay: 0.15s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    gili
+    <span>KI-Terminbuchung für Salons</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-eyebrow">Kostenrechner</div>
+  <h1>Wie viel Provision zahlen Sie <em>wirklich</em> jeden Monat?</h1>
+  <p class="hero-sub">Berechnen Sie in 30 Sekunden, wie viel Provision Ihre Buchungsplattform jeden Monat von Ihrem Umsatz abzieht — und was Sie mit gili sparen würden.</p>
+</section>
+
+<main class="main">
+
+  <!-- INPUTS -->
+  <div class="card">
+    <p class="card-title">Ihr Salon</p>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <span class="slider-label">Neukunden pro Monat</span>
+        <span class="slider-value" id="v-new">25</span>
+      </div>
+      <input type="range" min="2" max="100" value="25" step="1" id="s-new">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <span class="slider-label">Stammkunden pro Monat</span>
+        <span class="slider-value" id="v-ret">80</span>
+      </div>
+      <input type="range" min="10" max="300" value="80" step="5" id="s-ret">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <span class="slider-label">Ø Preis pro Termin</span>
+        <span class="slider-value" id="v-price">€55</span>
+      </div>
+      <input type="range" min="20" max="150" value="55" step="5" id="s-price">
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="card">
+    <p class="card-title">Ihre Zahlen</p>
+
+    <div class="result-grid">
+      <div class="result-item danger">
+        <div class="result-label">Provisions-Kosten</div>
+        <div class="result-number" id="r-fee">–</div>
+        <div class="result-sub">pro Monat</div>
+      </div>
+      <div class="result-item success">
+        <div class="result-label">Ersparnis mit gili</div>
+        <div class="result-number" id="r-save">–</div>
+        <div class="result-sub">pro Monat</div>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="breakdown-row">
+        <span class="bl">Neukunden × 35 %</span>
+        <span class="bv red" id="b-new">–</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="bl">Stammkunden × 2 %</span>
+        <span class="bv red" id="b-ret">–</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="bl">gili (Pauschalpreis)</span>
+        <span class="bv green">€97 / Monat</span>
+      </div>
+      <div class="breakdown-row total">
+        <span class="bl">Netto-Ersparnis</span>
+        <span class="bv green" id="b-net">–</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <div class="card card-full">
+    <p class="card-title">Ihr monatlicher Nettoumsatz — vorher und nachher</p>
+    <div style="display:flex;align-items:flex-end;justify-content:center;gap:48px;height:260px;padding:0 40px;margin-bottom:0">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:0 0 72px">
+        <span id="lbl-tw" style="font-size:13px;font-weight:500;color:#6B6B65;margin-bottom:8px;white-space:nowrap"></span>
+        <div id="bar-tw" style="width:72px;border-radius:6px 6px 0 0;background:#C8C6C0;transition:height 0.5s cubic-bezier(.4,0,.2,1)"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:0 0 72px">
+        <span id="lbl-gi" style="font-size:13px;font-weight:500;color:#1A6B4A;margin-bottom:8px;white-space:nowrap"></span>
+        <div id="bar-gi" style="width:72px;border-radius:6px 6px 0 0;background:#1A6B4A;transition:height 0.5s cubic-bezier(.4,0,.2,1)"></div>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(0,0,0,0.08);margin:0 0 8px"></div>
+    <div style="display:flex;justify-content:center;gap:48px;padding:0 40px">
+      <div style="width:72px;text-align:center;font-size:11px;color:#9B9B94;letter-spacing:0.03em">Ohne gili</div>
+      <div style="width:72px;text-align:center;font-size:11px;color:#1A6B4A;font-weight:500;letter-spacing:0.03em">Mit gili</div>
+    </div>
+  </div>
+
+  <!-- CALLOUT -->
+  <div class="callout">
+    <div class="callout-text">
+      <strong id="callout-headline">Sie zahlen jeden Monat Provision</strong>
+      <span id="callout-body">Stammkunden buchen sowieso bei Ihnen — dafür zahlen Sie trotzdem Provision. gili holt diese Buchungen direkt zu Ihnen, per WhatsApp, für eine monatliche Pauschale.</span>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-section card">
+    <p class="card-title" style="text-align:center">Interesse? Schreiben Sie uns</p>
+    <p class="cta-sub">Wir melden uns innerhalb von 24 Stunden bei Ihnen.</p>
+
+    <div id="contact-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Ihr Name</label>
+          <input type="text" id="f-name" placeholder="Anna Müller" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label>Telefon / WhatsApp</label>
+          <input type="tel" id="f-phone" placeholder="+43 660 123 4567" autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label>Name Ihres Salons</label>
+          <input type="text" id="f-salon" placeholder="Salon Bella Vienna">
+        </div>
+        <div class="form-group">
+          <label>Nachricht (optional)</label>
+          <input type="text" id="f-msg" placeholder="Ich möchte mehr erfahren...">
+        </div>
+      </div>
+      <button class="submit-btn" onclick="submitForm()">Kostenlose Beratung anfragen</button>
+      <p class="form-note">Kein Vertrag, keine Verpflichtung — nur ein Gespräch.</p>
+    </div>
+
+    <div class="success-msg" id="success-msg">
+      <div class="success-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <p style="font-weight:500;font-size:16px;margin-bottom:4px">Danke! Wir melden uns bald.</p>
+      <p>Wir haben Ihre Anfrage erhalten und kontaktieren Sie innerhalb von 24 Stunden.</p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>© 2025 gili · KI-Terminbuchung per WhatsApp · <a href="mailto:hello@gili.fit" style="color:var(--accent);text-decoration:none">hello@gili.fit</a></p>
+</footer>
+
+<script>
+  const fmt = v => '€' + Math.round(v).toLocaleString('de-AT');
+
+  function calc() {
+    const sNew   = document.getElementById('s-new');
+    const sRet   = document.getElementById('s-ret');
+    const sPrice = document.getElementById('s-price');
+
+    const na = parseInt(sNew.value);
+    const ra = parseInt(sRet.value);
+    const p  = parseInt(sPrice.value);
+
+    document.getElementById('v-new').textContent   = na;
+    document.getElementById('v-ret').textContent   = ra;
+    document.getElementById('v-price').textContent = '€' + p;
+
+    const revNew   = na * p;
+    const revRet   = ra * p;
+    const totalRev = revNew + revRet;
+
+    const feeNew   = Math.round(revNew * 0.35);
+    const feeRet   = Math.round(revRet * 0.02);
+    const feeTotal = feeNew + feeRet;
+    const giliCost = 97;
+    const saving   = feeTotal - giliCost;
+    const netWithTW   = totalRev - feeTotal;
+    const netWithGili = totalRev - giliCost;
+
+    document.getElementById('r-fee').textContent       = fmt(feeTotal);
+    document.getElementById('r-save').textContent      = saving > 0 ? fmt(saving) : '–';
+    document.getElementById('b-new').textContent       = fmt(feeNew);
+    document.getElementById('b-ret').textContent       = fmt(feeRet);
+    document.getElementById('b-net').textContent       = saving > 0 ? fmt(saving) : '–';
+
+    document.getElementById('callout-headline').textContent =
+      'Sie zahlen ' + fmt(feeTotal) + ' pro Monat an Provision.';
+    document.getElementById('callout-body').textContent =
+      'Davon ' + fmt(feeNew) + ' für Neukunden (35 %) und ' + fmt(feeRet) +
+      ' für Stammkunden (2 %), die sowieso zu Ihnen kommen würden. ' +
+      (saving > 0
+        ? 'Mit gili würden Sie ' + fmt(saving) + ' pro Monat mehr behalten.'
+        : 'Mit höherem Terminvolumen rechnet sich gili noch mehr.');
+
+    updateBars(netWithTW, netWithGili);
+  }
+
+  function updateBars(keepTW, keepGili) {
+    const MAX_H = 220;
+    const twH = Math.round((keepTW / keepGili) * MAX_H);
+    const giH = MAX_H;
+    const barTW = document.getElementById('bar-tw');
+    const barGI = document.getElementById('bar-gi');
+    if (barTW) { barTW.style.height = twH + 'px'; document.getElementById('lbl-tw').textContent = fmt(keepTW); }
+    if (barGI) { barGI.style.height = giH + 'px'; document.getElementById('lbl-gi').textContent = fmt(keepGili); }
+  }
+
+  function submitForm() {
+    const name  = document.getElementById('f-name').value.trim();
+    const phone = document.getElementById('f-phone').value.trim();
+    const salon = document.getElementById('f-salon').value.trim();
+
+    if (!name || !phone) {
+      alert('Bitte geben Sie Ihren Namen und Ihre Telefonnummer ein.');
+      return;
+    }
+
+    // === HIER NETLIFY FORMS ODER EIGENE API EINBINDEN ===
+    // Für Netlify Forms: form-Tag mit name="contact" data-netlify="true" hinzufügen
+    // Für einfachen Test: Daten werden in der Konsole geloggt
+    console.log('Form submitted:', { name, phone, salon,
+      msg: document.getElementById('f-msg').value });
+
+    document.getElementById('contact-form').style.display = 'none';
+    document.getElementById('success-msg').classList.add('show');
+  }
+
+  ['s-new','s-ret','s-price'].forEach(id =>
+    document.getElementById(id).addEventListener('input', calc)
+  );
+
+  calc();
+</script>
+</body>
+</html>
